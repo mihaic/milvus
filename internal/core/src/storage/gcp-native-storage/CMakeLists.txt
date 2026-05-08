@@ -13,3 +13,4 @@ cmake_minimum_required (VERSION 3.12)
 set(CMAKE_CXX_STANDARD 17)
 
 add_library(gcp-native-storage OBJECT GcpNativeChunkManager.cpp GcpNativeClientManager.cpp)
+target_link_libraries(gcp-native-storage PUBLIC milvus_conan_deps)

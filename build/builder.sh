@@ -39,11 +39,11 @@ mkdir -p "${DOCKER_VOLUME_DIRECTORY:-.docker}/${IMAGE_ARCH}-${OS_NAME}-vscode-ex
 mkdir -p "${DOCKER_VOLUME_DIRECTORY:-.docker}/${IMAGE_ARCH}-${OS_NAME}-conan2"
 chmod -R 777 "${DOCKER_VOLUME_DIRECTORY:-.docker}"
 
-$DOCKER_COMPOSE_COMMAND pull builder
+# $DOCKER_COMPOSE_COMMAND pull builder
 if [[ "${CHECK_BUILDER:-}" == "1" ]]; then
     $DOCKER_COMPOSE_COMMAND build builder
 fi
 
-$DOCKER_COMPOSE_COMMAND run --no-deps --rm builder "$@"
+$DOCKER_COMPOSE_COMMAND run --no-deps --rm --user "$(id -u):$(id -g)" -e HOME=/home/milvus builder "$@"
 
 popd

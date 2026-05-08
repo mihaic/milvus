@@ -165,6 +165,7 @@ fi
 # Use "conan config home" to get the correct conan home directory, as ~ may
 # differ from the conan home in CI containers.
 CONAN_HOME_DIR=$("$CONAN" config home 2>/dev/null || echo "${CONAN_HOME:-$HOME/.conan2}")
+"$CONAN" profile detect
 mkdir -p "$CONAN_HOME_DIR/extensions/hooks"
 cat > "$CONAN_HOME_DIR/extensions/hooks/hook_fix_shared_lib_env.py" << 'HOOK_EOF'
 import os, platform
