@@ -39,6 +39,8 @@ services:
       - ${DOCKER_VOLUME_DIRECTORY:-.docker}/${IMAGE_ARCH}-${OS_NAME}-go-mod:/go/pkg/mod:delegated
       - ${DOCKER_VOLUME_DIRECTORY:-.docker}/${IMAGE_ARCH}-${OS_NAME}-vscode-extensions:/home/milvus/.vscode-server/extensions:delegated
       - ${DOCKER_VOLUME_DIRECTORY:-.docker}/${IMAGE_ARCH}-${OS_NAME}-conan2:/home/milvus/.conan2:delegated
+      - ${DOCKER_VOLUME_DIRECTORY:-.docker}/${IMAGE_ARCH}-${OS_NAME}-cargo:/home/milvus/.cargo:delegated
+      - ${DOCKER_VOLUME_DIRECTORY:-.docker}/${IMAGE_ARCH}-${OS_NAME}-rustup:/home/milvus/.rustup:delegated
     working_dir: '/go/src/github.com/milvus-io/milvus'
     depends_on:
       - etcd
@@ -81,6 +83,8 @@ services:
       - ${DOCKER_VOLUME_DIRECTORY:-.docker-gpu}/${OS_NAME}-go-mod:/go/pkg/mod:delegated
       - ${DOCKER_VOLUME_DIRECTORY:-.docker-gpu}/${OS_NAME}-vscode-extensions:/home/milvus/.vscode-server/extensions:delegated
       - ${DOCKER_VOLUME_DIRECTORY:-.docker-gpu}/${OS_NAME}-conan2:/home/milvus/.conan2:delegated
+      - ${DOCKER_VOLUME_DIRECTORY:-.docker-gpu}/${OS_NAME}-cargo:/home/milvus/.cargo:delegated
+      - ${DOCKER_VOLUME_DIRECTORY:-.docker-gpu}/${OS_NAME}-rustup:/home/milvus/.rustup:delegated
     working_dir: '/go/src/github.com/milvus-io/milvus'
     depends_on:
       - etcd
