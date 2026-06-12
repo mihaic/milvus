@@ -91,6 +91,7 @@ class MilvusConan(ConanFile):
         "icu/*:data_packaging": "library",
         "xz_utils/*:shared": True,
         "opentelemetry-cpp/*:with_stl": True,
+        "openblas/*:dynamic_arch": True,
     }
 
     def configure(self):
@@ -134,6 +135,11 @@ class MilvusConan(ConanFile):
         # Override s2n 1.4.1 (from aws-c-io) to 1.6.0 for OpenSSL 3.x FIPS detection
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.requires("s2n/1.6.0#4fa3b751b92e126a55e45dce723f0384", force=True)
+        # Knowhere is built from source (FetchContent) and its libfaiss.cmake does
+        # find_package(OpenBLAS CONFIG REQUIRED) on non-Apple platforms. Provide
+        # OpenBLAS here so CMakeDeps generates the OpenBLAS config package.
+        if self.settings.os == "Linux":
+            self.requires("openblas/0.3.30")
 
     def generate(self):
         deps = CMakeDeps(self)

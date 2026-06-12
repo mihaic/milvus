@@ -42,3 +42,33 @@ if ( NOT milvus-common_POPULATED )
 endif()
 
 set( MILVUS_COMMON_INCLUDE_DIR ${milvus-common_SOURCE_DIR}/include CACHE INTERNAL "Path to milvus-common include directory" )
+
+# Knowhere (built as a sibling thirdparty project via add_subdirectory) consumes
+# milvus-common through `find_package(milvus-common REQUIRED)` and the imported
+# target `milvus-common::milvus-common`. Because we build milvus-common from
+# source in this tree instead of consuming it as a packaged/conan dependency,
+# neither the find_package config nor the namespaced target exist by default.
+#
+# Expose the in-tree build to find_package() via CMake's find-package redirect
+# directory and provide an INTERFACE wrapper that links the real `milvus-common`
+# target and carries its public include directory. The wrapper is emitted into
+# the redirect config so it is created in the scope of the consumer
+# (knowhere) when find_package() is evaluated.
+if ( DEFINED CMAKE_FIND_PACKAGE_REDIRECTS_DIR )
+    file( WRITE "${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/milvus-common-config.cmake"
+"if(NOT TARGET milvus-common::milvus-common)
+    add_library(milvus-common::milvus-common INTERFACE IMPORTED)
+    set_target_properties(milvus-common::milvus-common PROPERTIES
+        INTERFACE_LINK_LIBRARIES milvus-common
+        INTERFACE_INCLUDE_DIRECTORIES \"${MILVUS_COMMON_INCLUDE_DIR}\")
+endif()
+" )
+    file( WRITE "${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/milvus-common-config-version.cmake"
+"set(PACKAGE_VERSION 1.0.0)
+set(PACKAGE_VERSION_COMPATIBLE TRUE)
+set(PACKAGE_VERSION_EXACT TRUE)
+" )
+else()
+    message( WARNING "CMAKE_FIND_PACKAGE_REDIRECTS_DIR is not defined (CMake < 3.24); "
+                     "knowhere's find_package(milvus-common) may fail." )
+endif()
