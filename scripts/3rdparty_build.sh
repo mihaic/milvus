@@ -111,6 +111,26 @@ if [[ ! -f "$("$CONAN" config home)/profiles/default" ]]; then
     "$CONAN" profile detect
 fi
 
+# Install Rust before conan install: some conan packages (e.g. azure-sdk-for-cpp)
+# build Rust crates via corrosion and need rustc on PATH.
+if command -v cargo >/dev/null 2>&1; then
+    echo "cargo exists"
+    unameOut="$(uname -s)"
+    case "${unameOut}" in
+        Darwin*)
+          echo "running on mac os, reinstall rust 1.92"
+          # github will install rust 1.74 by default.
+          # https://github.com/actions/runner-images/blob/main/images/macos/macos-12-Readme.md
+          rustup install 1.92
+          rustup default 1.92;;
+        *)
+          echo "not running on mac os, no need to reinstall rust";;
+    esac
+else
+    bash -c "curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain=1.92 -y" || { echo 'rustup install failed'; exit 1;}
+    source $HOME/.cargo/env
+fi
+
 pushd ${BUILD_OUTPUT_DIR}
 
 # Unset LD_PRELOAD and LD_LIBRARY_PATH to prevent jemalloc and other shared
@@ -309,20 +329,3 @@ mkdir -p ${ROOT_DIR}/internal/core/output/lib
 mkdir -p ${ROOT_DIR}/internal/core/output/include
 
 pushd ${ROOT_DIR}/cmake_build/thirdparty
-if command -v cargo >/dev/null 2>&1; then
-    echo "cargo exists"
-    unameOut="$(uname -s)"
-    case "${unameOut}" in
-        Darwin*)
-          echo "running on mac os, reinstall rust 1.92"
-          # github will install rust 1.74 by default.
-          # https://github.com/actions/runner-images/blob/main/images/macos/macos-12-Readme.md
-          rustup install 1.92
-          rustup default 1.92;;
-        *)
-          echo "not running on mac os, no need to reinstall rust";;
-    esac
-else
-    bash -c "curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain=1.92 -y" || { echo 'rustup install failed'; exit 1;}
-    source $HOME/.cargo/env
-fi
